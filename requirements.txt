@@ -1,0 +1,200 @@
+# ============================================================
+# Router Query Engine — LlamaIndex Multi-Document RAG
+# Requirements File
+# ============================================================
+# Install all dependencies with:
+#   pip install -r requirements.txt
+#
+# For Google Colab, run in a notebook cell:
+#   !pip install llama-index llama-index-llms-openai openai
+#
+# Python version required: >= 3.10
+# Verify with: python --version
+# ============================================================
+
+# --------------------------
+# Core: LlamaIndex Framework
+# --------------------------
+llama-index>=0.11.0                  # Core LlamaIndex package (meta-package)
+                                     # Includes:
+                                     # - SimpleDirectoryReader (PDF/TXT/DOCX loading)
+                                     # - SentenceSplitter (sentence-aware chunking)
+                                     # - VectorStoreIndex (in-memory vector store)
+                                     # - RouterQueryEngine (multi-tool router)
+                                     # - LLMSingleSelector, LLMMultiSelector
+                                     # - EmbeddingSingleSelector, EmbeddingMultiSelector
+                                     # - QueryEngineTool (wraps query engines as tools)
+                                     # - Settings (global LLM + embedding config)
+
+# --------------------------
+# LLM Integration: OpenAI
+# --------------------------
+llama-index-llms-openai>=0.2.0       # LlamaIndex's OpenAI LLM integration
+                                     # Provides: llama_index.llms.openai.OpenAI
+                                     # Used for: synthesis + routing (LLMSingleSelector)
+
+# --------------------------
+# Embedding Integration: OpenAI
+# --------------------------
+llama-index-embeddings-openai>=0.2.0 # LlamaIndex's OpenAI embedding integration
+                                     # Provides: llama_index.embeddings.openai.OpenAIEmbedding
+                                     # Model used: text-embedding-3-small (1536 dimensions)
+                                     # Used for: chunk indexing + query embedding at search time
+
+# --------------------------
+# OpenAI Python SDK
+# --------------------------
+openai>=1.30.0                       # OpenAI API client
+                                     # Required by llama-index-llms-openai
+                                     # and llama-index-embeddings-openai
+
+# --------------------------
+# Local Environment Support
+# --------------------------
+python-dotenv>=1.0.0                 # Load OPENAI_API_KEY from .env file
+                                     # Not needed in Google Colab — use Secrets panel
+
+# ============================================================
+# Optional: Persistent Vector Store Backends
+# ============================================================
+# By default, VectorStoreIndex stores data IN MEMORY.
+# This means all indexed data is LOST when the session ends.
+# Use one of these backends to persist across sessions.
+
+# --- Option A: ChromaDB (recommended for local/Colab dev) ---
+# chromadb>=0.4.0                    # Embedded/persistent vector database
+# llama-index-vector-stores-chroma>=0.1.0  # LlamaIndex integration
+#
+# Usage:
+#   import chromadb
+#   from llama_index.vector_stores.chroma import ChromaVectorStore
+#   client = chromadb.PersistentClient(path="./chroma_db")
+#   collection = client.get_or_create_collection("sql_docs")
+#   vector_store = ChromaVectorStore(chroma_collection=collection)
+
+# --- Option B: LanceDB (embedded, Rust-based, zero config) ---
+# lancedb>=0.6.0                     # Embedded Lance vector database
+# llama-index-vector-stores-lancedb>=0.1.0  # LlamaIndex integration
+#
+# Usage:
+#   from llama_index.vector_stores.lancedb import LanceDBVectorStore
+#   vector_store = LanceDBVectorStore(uri="./lancedb", table_name="sql_docs")
+
+# --- Option C: Pinecone (managed cloud vector DB, production) ---
+# pinecone-client>=3.0.0             # Pinecone managed vector database
+# llama-index-vector-stores-pinecone>=0.1.0  # LlamaIndex integration
+
+# --- Option D: Qdrant (open-source, self-hostable) ---
+# qdrant-client>=1.7.0               # Qdrant vector database client
+# llama-index-vector-stores-qdrant>=0.1.0  # LlamaIndex integration
+
+# ============================================================
+# Optional: Alternative LLM Providers
+# ============================================================
+# Replace OpenAI with other providers for LLM synthesis
+# and/or routing decisions.
+
+# llama-index-llms-anthropic>=0.2.0  # Anthropic Claude models
+                                     # claude-3-haiku (fastest/cheapest)
+                                     # claude-3-sonnet (balanced)
+                                     # claude-3-opus (most capable)
+
+# llama-index-llms-ollama>=0.2.0     # Ollama — free, local, no API key
+                                     # Install: https://ollama.ai/
+                                     # Models: llama3, mistral, phi3, gemma2
+
+# llama-index-llms-groq>=0.2.0       # Groq — very fast, generous free tier
+                                     # Models: llama3-8b-8192, mixtral-8x7b
+
+# ============================================================
+# Optional: Alternative / Free Embedding Models
+# ============================================================
+# Replace OpenAI embeddings with free alternatives.
+
+# llama-index-embeddings-huggingface>=0.2.0  # Free local embeddings
+                                             # No API key required
+                                             # Models: BAAI/bge-small-en-v1.5
+                                             #         sentence-transformers/all-MiniLM-L6-v2
+#
+# Usage:
+#   from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+#   Settings.embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
+
+# ============================================================
+# Optional: Additional Document Readers
+# ============================================================
+# LlamaIndex's SimpleDirectoryReader supports many formats.
+# Some require additional packages:
+
+# llama-index-readers-docx>=0.1.0    # Microsoft Word (.docx) support
+# llama-index-readers-web>=0.1.0     # Load documents from URLs
+# llama-index-readers-github>=0.1.0  # Load files from GitHub repos
+# pypdf>=4.0.0                       # Enhanced PDF parsing (optional)
+# python-docx>=1.0.0                 # DOCX file support
+
+# ============================================================
+# Optional: Conversation Memory
+# ============================================================
+# Add memory to enable follow-up questions and chat history.
+
+# llama-index-storage-chat-store-redis>=0.2.0  # Redis-backed chat memory
+                                               # Production-grade, multi-user
+
+# ============================================================
+# Optional: RAG Evaluation
+# ============================================================
+# Measure routing accuracy and answer quality.
+
+# ragas>=0.1.0                       # RAG evaluation framework
+                                     # Metrics: faithfulness, answer_relevancy,
+                                     #          context_precision, context_recall
+
+# ============================================================
+# Optional: UI Frameworks
+# ============================================================
+
+# gradio>=4.0.0                      # Quick chat UI — easiest setup
+# streamlit>=1.30.0                  # Full web app framework
+
+# ============================================================
+# NOTES FOR DEVELOPERS
+# ============================================================
+#
+# 1. EMBEDDING COSTS
+#    Every PDF chunk is embedded via OpenAI's API during indexing.
+#    With default chunk_size=1024 and a 15-page PDF:
+#    ~30-50 chunks per PDF × 2 PDFs = ~60-100 embedding API calls
+#    Cost: ~$0.001 total with text-embedding-3-small (extremely cheap)
+#
+# 2. ROUTING COST (LLMSingleSelector)
+#    LLMSingleSelector makes 1 LLM call per query JUST for routing.
+#    Total per query: 1 routing call + 1 synthesis call = 2 LLM calls
+#    Use EmbeddingSingleSelector to reduce to 1 LLM call per query.
+#
+# 3. IN-MEMORY INDEX WARNING
+#    VectorStoreIndex without a persistent backend stores everything
+#    in RAM. All data is LOST when the Python process ends.
+#    For Google Colab: mount Google Drive + use ChromaDB or LanceDB
+#    pointing to a Drive directory for persistence.
+#
+# 4. LLAMAINDEX MODULAR PACKAGES (v0.10+)
+#    LlamaIndex split into modular packages in v0.10.
+#    "llama-index" is now a meta-package that installs llama-index-core
+#    plus common integrations.
+#    LLM and embedding integrations are separate packages:
+#      llama-index-llms-openai (separate from llama-index)
+#      llama-index-embeddings-openai (separate from llama-index)
+#    Always install these explicitly.
+#
+# 5. CHUNK SIZE GUIDANCE
+#    chunk_size=1024  → Good for technical documents (default in this project)
+#    chunk_size=512   → Better for dense, information-rich content
+#    chunk_size=256   → Good for Q&A style documents
+#    chunk_overlap=200 → Always add overlap to avoid losing context at boundaries
+#
+# 6. SELECTOR CHOICE
+#    LLMSingleSelector:      Best accuracy, highest cost (1 extra LLM call)
+#    LLMMultiSelector:       Best for cross-domain queries, highest cost
+#    EmbeddingSingleSelector: Good accuracy, lower cost (no extra LLM call)
+#    EmbeddingMultiSelector: Good for cross-domain, lower cost
+# ============================================================
